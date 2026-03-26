@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Калькулятор циклов</title>
+  <style>
+    /* Переменные цветов для Светлой и Темной темы */
+    :root {
+      --bg-body: #f0f2f5;
+      --bg-card: #ffffff;
+      --text-main: #333333;
+      --text-secondary: #555555;
+      --text-muted: #7f8c8d;
+      --input-bg: #ffffff;
+      --input-border: #cccccc;
+      --btn-primary: #3498db;
+      --btn-primary-active: #2980b9;
+      --btn-danger: #e74c3c;
+      --btn-danger-active: #c0392b;
+      --result-bg: #ecf0f1;
+      --result-border: #bdc3c7;
+      --result-text: #27ae60;
+      --history-item-bg: #f9f9f9;
+      --history-item-border: #eeeeee;
+      --shadow: 0 4px 12px rgba(0,0,0,0.1);
+      --icon-color: #333;
+    }
+
+    /* Стили для Темной темы */
+    body.dark-mode {
+      --bg-body: #121212;
+      --bg-card: #1e1e1e;
+      --text-main: #e0e0e0;
+      --text-secondary: #b0b0b0;
+      --text-muted: #888888;
+      --input-bg: #2c2c2c;
+      --input-border: #444444;
+      --btn-primary: #2980b9;
+      --btn-primary-active: #3498db;
+      --btn-danger: #c0392b;
+      --btn-danger-active: #e74c3c;
+      --result-bg: #2c2c2c;
+      --result-border: #444444;
+      --result-text: #2ecc71;
+      --history-item-bg: #252525;
+      --history-item-border: #333333;
+      --shadow: 0 4px 12px rgba(0,0,0,0.5);
+      --icon-color: #fff;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; transition: background-color 0.3s, color 0.3s, border-color 0.3s; }
+    
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg-body);
+      padding: 16px;
+      color: var(--text-main);
+      padding-bottom: 40px;
+    }
+
+    .container {
+      max-width: 500px;
+      margin: 0 auto;
+      background: var(--bg-card);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+      position: relative;
+    }
+
+    /* Кнопка переключения темы */
+    .theme-toggle {
+      position: absolute;
+      top: 15px;
+      right: 15px;
+      background: none;
+      border: none;
+      font-size: 24px;
+      cursor: pointer;
+      color: var(--icon-color);
+      padding: 5px;
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .theme-toggle:hover {
+      background: rgba(128,128,128, 0.1);
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 20px;
+      color: var(--text-main);
+      padding-right: 40px;
+    }
+    h3 {
+      font-size: 18px;
+      margin: 20px 0 10px;
+      color: var(--text-secondary);
+      border-bottom: 2px solid var(--input-border);
+      padding-bottom: 5px;
+    }
+
+    .input-group {
+      margin-bottom: 16px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 6px;
+      font-weight: 500;
+      font-size: 14px;
+      color: var(--text-secondary);
+    }
+
+    input {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid var(--input-border);
+      border-radius: 8px;
+      font-size: 16px;
+      background: var(--input-bg);
+      color: var(--text-main);
+    }
+    input:focus {
+      outline: 2px solid var(--btn-primary);
+      border-color: transparent;
+    }
+
+    button {
+      width: 100%;
+      padding: 14px;
+      background: var(--btn-primary);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 600;
+      margin-top: 8px;
+      cursor: pointer;
+    }
+    button:active {
+      background: var(--btn-primary-active);
+      transform: scale(0.98);
+    }
+    button.clear-btn {
+      background: var(--btn-danger);
+      margin-top: 10px;
+    }
+    button.clear-btn:active {
+      background: var(--btn-danger-active);
+    }
+
+    .result {
+      margin-top: 24px;
+      padding: 16px;
+      background: var(--result-bg);
+      border-radius: 10px;
+      display: none;
+      border: 1px solid var(--result-border);
+    }
+    .result.show {
+      display: block;
+    }
+    .result-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      font-size: 16px;
+      color: var(--text-main);
+    }
+    .result-item.total {
+      border-top: 1px solid var(--result-border);
+      margin-top: 8px;
+      padding-top: 12px;
+      font-weight: bold;
+      font-size: 18px;
+      color: var(--result-text);
+    }
+
+    .error {
+      color: #e74c3c;
+      margin-top: 10px;
+      font-size: 14px;
+      display: none;
+      text-align: center;
+      font-weight: bold;
+    }
+    .error.show {
+      display: block;
+    }
+
+    /* Journal Styles */
+    .history-list {      list-style: none;
+      margin-top: 10px;
+    }
+    .history-item {
+      background: var(--history-item-bg);
+      border: 1px solid var(--history-item-border);
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 10px;
+      font-size: 14px;
+    }
+    .history-date {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      display: block;
+    }
+    .history-stats {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 500;
+      color: var(--text-main);
+    }
+    .history-cycles {
+      color: var(--result-text);
+      font-weight: bold;
+    }
+    .empty-history {
+      text-align: center;
+      color: var(--text-muted);
+      font-style: italic;
+      padding: 20px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Кнопка темы -->
+    <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" title="Переключить тему">🌙</button>
+    
+    <h2>⏱️ Калькулятор циклов</h2>
+    
+    <div class="input-group">
+      <label for="startTime">Начало рабочего дня</label>
+      <input type="time" id="startTime" value="09:00" />
+    </div>
+    
+    <div class="input-group">
+      <label for="endTime">Конец рабочего дня</label>
+      <input type="time" id="endTime" value="18:00" />    </div>
+    
+    <div class="input-group">
+      <label for="cycleSeconds">Длительность одного цикла (сек)</label>
+      <input type="number" id="cycleSeconds" placeholder="Например: 45" min="1" />
+    </div>
+    
+    <button onclick="calculate()">Рассчитать и сохранить</button>
+    
+    <div class="error" id="errorMsg"></div>
+    
+    <div class="result" id="result">
+      <div class="result-item">
+        <span>Рабочее время:</span>
+        <span id="workTime">--:--</span>
+      </div>
+      <div class="result-item">
+        <span>Отработано минут:</span>
+        <span id="workedMinutes">0</span>
+      </div>
+      <div class="result-item">
+        <span>Длительность цикла:</span>
+        <span id="cycleDisplay">0 сек</span>
+      </div>
+      <div class="result-item total">
+        <span>✅ Выполнено циклов:</span>
+        <span id="cycleCount">0</span>
+      </div>
+    </div>
+
+    <!-- Journal Section -->
+    <h3>📓 Журнал записей</h3>
+    <div id="historyContainer">
+      <div class="empty-history">Записей пока нет</div>
+    </div>
+    <button class="clear-btn" onclick="clearHistory()">🗑️ Очистить историю</button>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'workCycleHistory';
+    const THEME_KEY = 'appTheme';
+
+    // Функция для правильного форматирования даты с локальным временем
+    function formatLocalDate(date) {
+      const d = new Date(date);
+      const day = String(d.getDate()).padStart(2, '0');
+      const month = String(d.getMonth() + 1).padStart(2, '0');
+      const year = d.getFullYear();
+      const hours = String(d.getHours()).padStart(2, '0');
+      const minutes = String(d.getMinutes()).padStart(2, '0');      return `${day}.${month}.${year} ${hours}:${minutes}`;
+    }
+
+    // Инициализация темы при загрузке
+    document.addEventListener('DOMContentLoaded', () => {
+      const savedTheme = localStorage.getItem(THEME_KEY);
+      const isDark = savedTheme === 'dark';
+      
+      if (isDark) {
+        document.body.classList.add('dark-mode');
+        document.getElementById('themeToggle').textContent = '☀️';
+      } else {
+        document.body.classList.remove('dark-mode');
+        document.getElementById('themeToggle').textContent = '🌙';
+      }
+      
+      renderHistory();
+    });
+
+    function toggleTheme() {
+      const body = document.body;
+      const btn = document.getElementById('themeToggle');
+      
+      if (body.classList.contains('dark-mode')) {
+        body.classList.remove('dark-mode');
+        btn.textContent = '🌙';
+        localStorage.setItem(THEME_KEY, 'light');
+      } else {
+        body.classList.add('dark-mode');
+        btn.textContent = '☀️';
+        localStorage.setItem(THEME_KEY, 'dark');
+      }
+    }
+
+    function calculate() {
+      const startInput = document.getElementById('startTime').value;
+      const endInput = document.getElementById('endTime').value;
+      const cycleSec = parseInt(document.getElementById('cycleSeconds').value);
+      const errorMsg = document.getElementById('errorMsg');
+      const resultBox = document.getElementById('result');
+      
+      errorMsg.classList.remove('show');
+      resultBox.classList.remove('show');
+      
+      if (!startInput || !endInput || !cycleSec || cycleSec < 1) {
+        errorMsg.textContent = '⚠️ Заполните все поля корректно!';
+        errorMsg.classList.add('show');
+        return;
+      }
+            const [startH, startM] = startInput.split(':').map(Number);
+      const [endH, endM] = endInput.split(':').map(Number);
+      
+      let startTotalMin = startH * 60 + startM;
+      let endTotalMin = endH * 60 + endM;
+      
+      if (endTotalMin < startTotalMin) {
+        endTotalMin += 24 * 60;
+      }
+      
+      const workedMinutes = endTotalMin - startTotalMin;
+      const workedSeconds = workedMinutes * 60;
+      const cycles = Math.floor(workedSeconds / cycleSec);
+      
+      const hours = Math.floor(workedMinutes / 60);
+      const mins = workedMinutes % 60;
+      const timeStr = `${hours}ч ${mins}мин`;
+      
+      document.getElementById('workTime').textContent = timeStr;
+      document.getElementById('workedMinutes').textContent = workedMinutes;
+      document.getElementById('cycleDisplay').textContent = `${cycleSec} сек`;
+      document.getElementById('cycleCount').textContent = cycles;
+      
+      resultBox.classList.add('show');
+
+      // Сохраняем текущее локальное время телефона
+      const now = new Date();
+      saveToHistory({
+        timestamp: now.getTime(), // Сохраняем как число для надёжности
+        workTime: timeStr,
+        minutes: workedMinutes,
+        cycleSec: cycleSec,
+        cycles: cycles
+      });
+    }
+    
+    function saveToHistory(record) {
+      try {
+        let history = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+        history.unshift(record);
+        if (history.length > 50) history.pop();
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(history));
+        renderHistory();
+      } catch (e) {
+        console.error('Ошибка сохранения истории', e);
+      }
+    }
+
+    function renderHistory() {
+      const container = document.getElementById('historyContainer');      try {
+        let history = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+        
+        if (history.length === 0) {
+          container.innerHTML = '<div class="empty-history">Записей пока нет</div>';
+          return;
+        }
+
+        let html = '<ul class="history-list">';
+        history.forEach(item => {
+          // Восстанавливаем дату из timestamp и форматируем по локальному времени
+          const dateStr = formatLocalDate(item.timestamp);
+          html += `
+            <li class="history-item">
+              <span class="history-date">📅 ${dateStr}</span>
+              <div class="history-stats">
+                <span>⏱ ${item.workTime}</span>
+                <span class="history-cycles">🔄 ${item.cycles} циклов</span>
+              </div>
+            </li>
+          `;
+        });
+        html += '</ul>';
+        container.innerHTML = html;
+      } catch (e) {
+        container.innerHTML = '<div class="error show">Ошибка чтения истории</div>';
+      }
+    }
+
+    function clearHistory() {
+      if(confirm('Вы уверены, что хотите удалить всю историю записей?')) {
+        localStorage.removeItem(STORAGE_KEY);
+        renderHistory();
+      }
+    }
+  </script>
+</body>
+</html>
